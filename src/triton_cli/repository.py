@@ -179,16 +179,25 @@ class ModelRepository:
         else:
             if source.startswith(SOURCE_PREFIX_LOCAL):
                 logger.debug("Local prefix detected, parsing local file path")
+                local_path = source.removeprefix(SOURCE_PREFIX_LOCAL)
             else:
                 logger.info(
                     "No supported --source prefix detected, assuming local path"
                 )
+                local_path = source
+
+            if not local_path:
+                raise TritonCLIException("Local file path must be non-empty")
 
             source_type = "local"
-            model_path = Path(source)
+            model_path = Path(local_path)
             if not model_path.exists():
                 raise TritonCLIException(
                     f"Local file path '{model_path}' provided by --source does not exist"
+                )
+            if not model_path.is_file():
+                raise TritonCLIException(
+                    f"Local source path '{model_path}' provided by --source must be a file"
                 )
 
         model_dir, version_dir = self.__create_model_repository(name, version, backend)
